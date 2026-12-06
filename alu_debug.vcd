@@ -1,0 +1,291 @@
+$date
+  Sun Dec  6 20:04:53 2026
+$end
+$version
+  GHDL v0
+$end
+$timescale
+  1 fs
+$end
+$scope module standard $end
+$upscope $end
+$scope module tb_alu $end
+$var reg 8 ! x1[7:0] $end
+$var reg 8 " x2[7:0] $end
+$var reg 3 # op[2:0] $end
+$var reg 8 $ result[7:0] $end
+$var reg 1 % test_done $end
+$var reg 1 & z $end
+$var reg 1 ' c $end
+$var reg 1 ( s $end
+$var reg 1 ) v $end
+$scope module uut $end
+$var reg 8 * x1[7:0] $end
+$var reg 8 + x2[7:0] $end
+$var reg 3 , op[2:0] $end
+$var reg 8 - result[7:0] $end
+$var reg 1 . z $end
+$var reg 1 / c $end
+$var reg 1 0 s $end
+$var reg 1 1 v $end
+$var reg 8 2 sum_result[7:0] $end
+$var reg 8 3 and_result[7:0] $end
+$var reg 8 4 or_result[7:0] $end
+$var reg 8 5 xor_result[7:0] $end
+$var reg 1 6 carry_sum $end
+$var reg 1 7 sub_mode $end
+$var reg 8 8 b_modified[7:0] $end
+$var reg 8 9 alu_result[7:0] $end
+$scope module gen_invert(0) $end
+$upscope $end
+$scope module gen_invert(1) $end
+$upscope $end
+$scope module gen_invert(2) $end
+$upscope $end
+$scope module gen_invert(3) $end
+$upscope $end
+$scope module gen_invert(4) $end
+$upscope $end
+$scope module gen_invert(5) $end
+$upscope $end
+$scope module gen_invert(6) $end
+$upscope $end
+$scope module gen_invert(7) $end
+$upscope $end
+$scope module u_adder $end
+$var reg 1 : cin $end
+$var reg 8 ; a[7:0] $end
+$var reg 8 < b[7:0] $end
+$var reg 8 = sum[7:0] $end
+$var reg 1 > cout $end
+$var reg 9 ? c[8:0] $end
+$scope module gen_adder(0) $end
+$upscope $end
+$scope module gen_adder(1) $end
+$upscope $end
+$scope module gen_adder(2) $end
+$upscope $end
+$scope module gen_adder(3) $end
+$upscope $end
+$scope module gen_adder(4) $end
+$upscope $end
+$scope module gen_adder(5) $end
+$upscope $end
+$scope module gen_adder(6) $end
+$upscope $end
+$scope module gen_adder(7) $end
+$upscope $end
+$upscope $end
+$upscope $end
+$upscope $end
+$enddefinitions $end
+#0
+b00000101 !
+b00000011 "
+b000 #
+b00001000 $
+0%
+0&
+0'
+0(
+0)
+b00000101 *
+b00000011 +
+b000 ,
+b00001000 -
+0.
+0/
+00
+01
+b00001000 2
+b00000001 3
+b00000111 4
+b00000110 5
+06
+07
+b00000011 8
+b00001000 9
+0:
+b00000101 ;
+b00000011 <
+b00001000 =
+0>
+b000001110 ?
+#10000000
+b001 #
+b00000010 $
+1'
+0(
+b001 ,
+b00000010 -
+1/
+00
+b00000010 2
+16
+17
+b11111100 8
+b00000010 9
+1:
+b11111100 <
+b00000010 =
+1>
+b111111011 ?
+#20000000
+b010 #
+b00000001 $
+0'
+b010 ,
+b00000001 -
+0/
+b00001000 2
+06
+07
+b00000011 8
+b00000001 9
+0:
+b00000011 <
+b00001000 =
+0>
+b000001110 ?
+#30000000
+b011 #
+b00000111 $
+b011 ,
+b00000111 -
+b00000111 9
+#40000000
+b100 #
+b00000110 $
+b100 ,
+b00000110 -
+b00000110 9
+#50000000
+b11111111 !
+b00000001 "
+b000 #
+b00000000 $
+1&
+1'
+0(
+b11111111 *
+b00000001 +
+b000 ,
+b00000000 -
+1.
+1/
+00
+b00000000 2
+b11111111 4
+b11111110 5
+16
+b00000001 8
+b00000000 9
+b11111111 ;
+b00000001 <
+b00000000 =
+1>
+b111111110 ?
+#60000000
+b00000011 !
+b00000101 "
+b001 #
+b11111110 $
+0&
+0'
+1(
+b00000011 *
+b00000101 +
+b001 ,
+b11111110 -
+0.
+0/
+10
+b11111110 2
+b00000111 4
+b00000110 5
+06
+17
+b11111010 8
+b11111110 9
+1:
+b00000011 ;
+b11111010 <
+b11111110 =
+0>
+b000000111 ?
+#70000000
+b101 #
+b00000000 $
+1&
+0(
+b101 ,
+b00000000 -
+1.
+00
+b00001000 2
+07
+b00000101 8
+b00000000 9
+0:
+b00000101 <
+b00001000 =
+b000001110 ?
+#80000000
+b110 #
+b110 ,
+#90000000
+b111 #
+b111 ,
+#100000000
+b01111111 !
+b00000001 "
+b000 #
+b10000000 $
+0&
+1(
+1)
+b01111111 *
+b00000001 +
+b000 ,
+b10000000 -
+0.
+10
+11
+b10000000 2
+b01111111 4
+b01111110 5
+b00000001 8
+b10000000 9
+b01111111 ;
+b00000001 <
+b10000000 =
+b011111110 ?
+#110000000
+b10000000 !
+b001 #
+b01111111 $
+1'
+0(
+1)
+b10000000 *
+b001 ,
+b01111111 -
+1/
+00
+11
+b01111111 2
+b00000000 3
+b10000001 4
+b10000001 5
+16
+17
+b11111110 8
+b01111111 9
+1:
+b10000000 ;
+b11111110 <
+b01111111 =
+1>
+b100000001 ?
+#120000000
+1%

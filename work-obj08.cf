@@ -1,0 +1,10 @@
+v 4
+file . "tb_alu.vhd" "715cf668b9eb65e84ab5066956baae4ceb726e0c" "20261206230452.470":
+  entity tb_alu at 1( 0) + 0 on 59;
+  architecture sim of tb_alu at 4( 33) + 0 on 60;
+file . "alu.vhd" "4b4e2d573435783320e2376af3083ec7616fb161" "20261206230452.469":
+  entity alu at 1( 0) + 0 on 57;
+  architecture rtl of alu at 9( 187) + 0 on 58;
+file . "adder.vhd" "0112fe4ca85e79cbef8809040d7f656f7bb053de" "20261206230452.469":
+  entity adder at 1( 0) + 0 on 55;
+  architecture rtl of adder at 10( 183) + 0 on 56;

@@ -1,0 +1,93 @@
+$date
+  Tue Dec  1 12:46:18 2026
+$end
+$version
+  GHDL v0
+$end
+$timescale
+  1 fs
+$end
+$scope module standard $end
+$upscope $end
+$scope module tb_alu $end
+$var reg 8 ! x1[7:0] $end
+$var reg 8 " x2[7:0] $end
+$var reg 3 # op[2:0] $end
+$var reg 8 $ result[7:0] $end
+$scope module uut $end
+$var reg 8 % x1[7:0] $end
+$var reg 8 & x2[7:0] $end
+$var reg 3 ' op[2:0] $end
+$var reg 8 ( result[7:0] $end
+$var reg 8 ) sum_result[7:0] $end
+$var reg 8 * and_result[7:0] $end
+$var reg 8 + or_result[7:0] $end
+$var reg 8 , xor_result[7:0] $end
+$var reg 1 - carry_sum $end
+$var reg 1 . sub_mode $end
+$var reg 8 / b_modified[7:0] $end
+$scope module gen_invert(0) $end
+$upscope $end
+$scope module gen_invert(1) $end
+$upscope $end
+$scope module gen_invert(2) $end
+$upscope $end
+$scope module gen_invert(3) $end
+$upscope $end
+$scope module gen_invert(4) $end
+$upscope $end
+$scope module gen_invert(5) $end
+$upscope $end
+$scope module gen_invert(6) $end
+$upscope $end
+$scope module gen_invert(7) $end
+$upscope $end
+$scope module u_adder $end
+$var reg 1 0 cin $end
+$var reg 8 1 a[7:0] $end
+$var reg 8 2 b[7:0] $end
+$var reg 8 3 sum[7:0] $end
+$var reg 1 4 cout $end
+$var reg 9 5 c[8:0] $end
+$scope module gen_adder(0) $end
+$upscope $end
+$scope module gen_adder(1) $end
+$upscope $end
+$scope module gen_adder(2) $end
+$upscope $end
+$scope module gen_adder(3) $end
+$upscope $end
+$scope module gen_adder(4) $end
+$upscope $end
+$scope module gen_adder(5) $end
+$upscope $end
+$scope module gen_adder(6) $end
+$upscope $end
+$scope module gen_adder(7) $end
+$upscope $end
+$upscope $end
+$upscope $end
+$upscope $end
+$enddefinitions $end
+#0
+b00000101 !
+b00000011 "
+b000 #
+b00001000 $
+b00000101 %
+b00000011 &
+b000 '
+b00001000 (
+b00001000 )
+b00000001 *
+b00000111 +
+b00000110 ,
+0-
+0.
+b00000011 /
+00
+b00000101 1
+b00000011 2
+b00001000 3
+04
+b000001110 5
