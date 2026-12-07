@@ -1,0 +1,13 @@
+# GHDL
+*.cf
+
+# Simulation waveforms
+*.vcd
+*.ghw
+*.fst
+
+# Synthesis and generated files
+/build/
+
+# Logs
+*.log

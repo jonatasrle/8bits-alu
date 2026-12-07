@@ -1,20 +1,18 @@
 [*]
 [*] GTKWave Analyzer v3.3.100 (w)1999-2019 BSI
-[*] Sun Dec 06 17:18:27 2026
+[*] Mon Dec 07 00:45:34 2026
 [*]
 [dumpfile] "C:\Users\jonatas.eduardo\OneDrive - OceanPact Serviços Marítimos S.A\Área de Trabalho\Hardware-Architecture-Projects\8bits-alu\alu_debug.vcd"
-[dumpfile_mtime] "Sun Dec 06 17:15:56 2026"
-[dumpfile_size] 2083
 [savefile] "C:\Users\jonatas.eduardo\OneDrive - OceanPact Serviços Marítimos S.A\Área de Trabalho\Hardware-Architecture-Projects\8bits-alu\test.gtkw"
 [timestart] 0
-[size] 1000 600
-[pos] -1 -1
-*-22.591291 0 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+[size] 1280 649
+[pos] -61 -42
+*-24.647844 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
 [sst_width] 197
 [signals_width] 118
 [sst_expanded] 1
-[sst_vpaned_height] 153
-@28
+[sst_vpaned_height] 170
+@29
 tb_alu.op[2:0]
 @22
 tb_alu.result[7:0]
@@ -23,5 +21,10 @@ tb_alu.test_done
 @22
 tb_alu.x1[7:0]
 tb_alu.x2[7:0]
+@28
+tb_alu.c
+tb_alu.s
+tb_alu.v
+tb_alu.z
 [pattern_trace] 1
 [pattern_trace] 0
