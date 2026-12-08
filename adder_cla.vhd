@@ -38,8 +38,33 @@ begin
             (p(3) and p(2) and p(1) and g(0)) or
             (p(3) and p(2) and p(1) and p(0) and c(0));
 
-    -- Segundo grupo CLA: bits 4 a 7 (próxima etapa)
+    -- Segundo grupo CLA: bits 4 a 7
 
-    -- Saídas do somador (próxima etapa)
+    c(5) <= g(4) or
+            (p(4) and c(4));
+
+    c(6) <= g(5) or
+            (p(5) and g(4)) or
+            (p(5) and p(4) and c(4));
+
+    c(7) <= g(6) or
+            (p(6) and g(5)) or
+            (p(6) and p(5) and g(4)) or
+            (p(6) and p(5) and p(4) and c(4));
+
+    c(8) <= g(7) or
+            (p(7) and g(6)) or
+            (p(7) and p(6) and g(5)) or
+            (p(7) and p(6) and p(5) and g(4)) or
+            (p(7) and p(6) and p(5) and p(4) and c(4));
+
+    -- Saídas do somador
+
+    gen_sum: for i in 0 to 7 generate
+        sum(i) <= p(i) xor c(i);
+    end generate;
+
+    cout <= c(8);
+
 
 end architecture rtl;
