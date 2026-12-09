@@ -1,4 +1,8 @@
-entity alu is port (
+entity alu is 
+     generic (
+        USE_CLA: boolean := false
+    );
+    port (
     x1, x2: in bit_vector (7 downto 0);
     op: in bit_vector (2 downto 0);
     result: out bit_vector (7 downto 0);
@@ -59,14 +63,29 @@ begin
             when op = "001" else
 
         '0';
+    
+    -- Ripple-Carry configuration
+    gen_rca: if not USE_CLA generate
+        U_ADDER: entity work.adder
+            port map (
+                cin => sub_mode,
+                a => x1,
+                b => b_modified,
+                sum => sum_result,
+                cout => carry_sum
+            );
+    end generate;
 
-    U_ADDER: entity work.adder
-        port map (
-            cin => sub_mode,
-            a => x1,
-            b => b_modified,
-            sum => sum_result,
-            cout => carry_sum
-        );
-
+    -- Carry-Lookahead configuration
+    gen_cla: if USE_CLA generate
+        U_ADDER: entity work.adder_cla
+            port map (
+                cin  => sub_mode,
+                a    => x1,
+                b    => b_modified,
+                sum  => sum_result,
+                cout => carry_sum
+            );
+    end generate;
+        
 end architecture rtl;

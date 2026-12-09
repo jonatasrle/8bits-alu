@@ -66,5 +66,4 @@ begin
 
     cout <= c(8);
 
-
 end architecture rtl;

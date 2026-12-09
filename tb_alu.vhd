@@ -4,7 +4,8 @@
 
 entity tb_alu is
     generic (
-        RUN_EXHAUSTIVE : boolean := false
+        RUN_EXHAUSTIVE : boolean := false;
+        USE_CLA        : boolean := false
     );
 end entity;
 
@@ -93,6 +94,9 @@ architecture sim of tb_alu is
 begin
 
     UUT: entity work.alu
+        generic map (
+            USE_CLA => USE_CLA
+        )
         port map (
             x1     => x1,
             x2     => x2,
