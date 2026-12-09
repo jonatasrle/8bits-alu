@@ -1,64 +1,111 @@
-# 8-bit Arithmetic Logic Unit (ALU) in VHDL
+# ⚡ 8-bit ALU in VHDL
 
-A combinational 8-bit ALU implemented in VHDL, featuring interchangeable Ripple-Carry (RCA) and Carry-Lookahead (CLA) adders, shared addition/subtraction hardware, bitwise operations, and processor-style status flags.
+<p align="center">
+  <img src="assets/alu-overview.svg" width="100%" alt="8-bit ALU architecture study: RCA versus CLA, with an ADD example and status flags." />
+</p>
 
-The project covers RTL design, hierarchical functional verification, logic synthesis, and a comparative evaluation of arithmetic architectures using GHDL, Yosys, and ABC.
+<p align="center">
+  <kbd>VHDL-2008</kbd> &nbsp; <kbd>Combinational RTL</kbd> &nbsp; <kbd>GHDL</kbd> &nbsp; <kbd>Yosys + ABC</kbd>
+</p>
 
-## Features
+## 🎯 The question behind the project
 
-- Two 8-bit operands and an 8-bit result
-- Five operations selected by a 3-bit opcode
-- Configurable adder architecture through a VHDL generic
-- Shared addition/subtraction hardware using two's complement
-- Zero, Carry, Sign, and signed Overflow flags (`Z`, `C`, `S`, `V`)
-- Self-checking testbenches with exhaustive input coverage
-- Comparative synthesis of standalone adders and complete ALU configurations
+**Does a more elaborate carry network actually improve a small ALU after synthesis?**
 
-The RTL uses the built-in `bit` and `bit_vector` types without IEEE arithmetic packages. The design is fully combinational, with no clock or internal storage.
+I built the same 8-bit ALU around two interchangeable adders: **Ripple-Carry (RCA)** and **Carry-Lookahead (CLA)**. Both share the same interface, operations and flags, so the comparison starts with the arithmetic architecture.
 
-## Architecture
+The result was interesting: in the recorded generic synthesis flow, the segmented CLA used **one additional cell** and reached the **same longest topological path** as the RCA. That made the RCA the default for this implementation.
 
-The ALU selects its arithmetic implementation at elaboration time using `USE_CLA`:
+This project is part of my work in **digital design and computer architecture**: building a datapath, verifying its behavior and examining what the synthesis tools produce.
 
-| Generic | Arithmetic architecture |
-| --- | --- |
-| `USE_CLA = false` (default) | 8-bit Ripple-Carry Adder |
-| `USE_CLA = true` | 8-bit Carry-Lookahead Adder |
+## 🧩 What is inside
 
-The conditional `generate` statements instantiate only the selected adder. No runtime multiplexer is required to switch between the two architectures.
+| Feature | Implementation |
+| :--- | :--- |
+| **Datapath** | Two 8-bit inputs and one 8-bit result |
+| **Operations** | ADD, SUB, AND, OR and XOR |
+| **Arithmetic** | One shared addition/subtraction path |
+| **Adder selection** | RCA or segmented CLA through the `USE_CLA` generic |
+| **Status flags** | Zero, Carry, Sign and signed Overflow: `Z C S V` |
+| **Verification** | Directed tests and exhaustive binary input coverage |
+| **Storage** | None: no clock, registers or latches |
+
+The RTL uses the built-in `bit` and `bit_vector` types, without IEEE arithmetic packages. These are **two-state types**: verification covers binary inputs, without modeling unknown or high-impedance states.
+
+## ⚙️ Architecture
+
+`USE_CLA` selects the adder **at elaboration time**:
+
+| Generic | Instantiated hardware |
+| :--- | :--- |
+| `USE_CLA = false` — default | 8-bit Ripple-Carry Adder |
+| `USE_CLA = true` | 8-bit segmented Carry-Lookahead Adder |
+
+Only the selected adder is instantiated by the conditional `generate` statements.
 
 ```mermaid
 flowchart TD
-    X[8-bit operands] --> A[Arithmetic path]
-    X --> L[AND / OR / XOR]
-    OP[3-bit opcode] --> A
-    A --> S[Result selection]
-    L --> S
-    OP --> S
-    S --> R[8-bit result]
-    S --> F[Status flags]
+    X["x1 and x2 · 8 bits each"] --> A["Shared ADD / SUB path"]
+    X --> L["Bitwise AND / OR / XOR"]
+    OP["op · 3 bits"] --> A
+    A --> M["Result selection"]
+    L --> M
+    OP --> M
+    M --> R["result · 8 bits"]
+    M --> F["Flags · Z C S V"]
     A --> F
     X --> F
     OP --> F
 ```
 
-### Arithmetic architectures
+### Operations
 
-Both adders implement the same interface: two 8-bit operands, a one-bit carry-in, an 8-bit sum, and a one-bit carry-out.
+| Opcode | Operation | Result |
+| :--- | :--- | :--- |
+| `000` | ADD | `x1 + x2` |
+| `001` | SUB | `x1 - x2` |
+| `010` | AND | `x1 AND x2` |
+| `011` | OR | `x1 OR x2` |
+| `100` | XOR | `x1 XOR x2` |
+| `101`–`111` | Reserved | Zero |
 
-For each bit, propagate and generate are defined as:
+Arithmetic wraps **modulo 256**. The same 8-bit pattern can represent an unsigned number from `0` to `255`, or a two's-complement signed number from `-128` to `127`.
+
+### Four flags, two interpretations of arithmetic
+
+| Flag | Meaning | Rule |
+| :--- | :--- | :--- |
+| `Z` | Zero | Set when the selected result is zero |
+| `C` | Carry | ADD: carry-out; SUB: set when there is **no unsigned borrow** |
+| `S` | Sign | Most significant bit of the selected result |
+| `V` | Signed overflow | Set when an ADD/SUB result exceeds the signed 8-bit range |
+
+`Z` and `S` follow the selected result for every opcode. Logical and reserved operations clear `C` and `V`. Reserved operations produce `Z = 1`.
+
+For example, **`0x7F + 0x01 = 0x80`** sets `S = 1` and `V = 1`, while `C = 0`: the unsigned sum fits in eight bits, but signed `127 + 1` exceeds the signed range.
+
+<details>
+<summary><b>🔎 A closer look at carry propagation and shared subtraction</b></summary>
+
+### Ripple-Carry versus segmented Carry-Lookahead
+
+Both adders expose the same ports: `a`, `b`, `cin`, `sum` and `cout`.
+
+For each bit:
 
 - `P(i) = A(i) XOR B(i)`
 - `G(i) = A(i) AND B(i)`
 - `Sum(i) = P(i) XOR C(i)`
 
-The RCA uses the recurrence `C(i+1) = G(i) OR (P(i) AND C(i))`, propagating the carry between consecutive stages.
+The RCA propagates carry using:
 
-The CLA expands the carry equations within two four-bit groups (bits 0–3 and 4–7). The second group uses `C(4)` as its carry-in, so a dependency remains between groups. This is a segmented CLA, not a fully expanded eight-bit lookahead network.
+`C(i+1) = G(i) OR (P(i) AND C(i))`
 
-### Addition and subtraction
+The CLA expands the carry equations inside **two four-bit groups**, covering bits 0–3 and 4–7. The upper group still receives `C(4)` from the lower group. This is a **segmented CLA** with a dependency between groups.
 
-Both arithmetic operations share the selected adder:
+### One arithmetic path for ADD and SUB
+
+For SUB, the second operand is inverted and the carry-in is set:
 
 ```text
 sub_mode = 1 for SUB, otherwise 0
@@ -66,60 +113,35 @@ B_modified(i) = x2(i) XOR sub_mode
 arithmetic_result = x1 + B_modified + sub_mode
 ```
 
-Arithmetic results wrap modulo 256. The same bit pattern can be interpreted as unsigned (`0` to `255`) or signed two's complement (`-128` to `127`).
+That implements two's-complement subtraction with the same adder used for addition.
 
-### Operations
+</details>
 
-| Opcode | Operation | Description |
-| --- | --- | --- |
-| `000` | ADD | `x1 + x2` |
-| `001` | SUB | `x1 - x2` |
-| `010` | AND | Bitwise AND |
-| `011` | OR | Bitwise OR |
-| `100` | XOR | Bitwise XOR |
-| `101`–`111` | Reserved | Result set to zero |
+## ✅ Verification
 
-### Status flags
+Verification starts with the standalone adders, then checks their integration into the complete ALU.
 
-| Flag | Meaning | Behavior |
-| --- | --- | --- |
-| `Z` | Zero | Set when the selected result is zero |
-| `C` | Carry | ADD: carry-out; SUB: set when there is no unsigned borrow |
-| `S` | Sign | Most significant bit of the result |
-| `V` | Signed overflow | Set when an ADD/SUB result exceeds the signed 8-bit range |
-
-`Z` and `S` reflect the selected result for every opcode. `C` and `V` are cleared for logical and reserved operations. Reserved opcodes produce `Z = 1`.
-
-## Project structure
-
-```text
-8bits-alu/
-├── adder.vhd              # Ripple-Carry Adder
-├── adder_cla.vhd          # Segmented Carry-Lookahead Adder
-├── alu.vhd                # Configurable ALU and status flags
-├── tb_adder_compare.vhd   # Exhaustive standalone adder verification
-├── tb_alu.vhd             # Directed and exhaustive ALU verification
-├── .gitignore
-└── README.md
-```
-
-Generated netlists, simulation waveforms, and synthesis logs are kept locally and excluded from version control by `.gitignore`.
-
-## Functional verification
-
-The two testbenches validate the arithmetic components independently and then verify their integration into the complete ALU. Both use integer arithmetic as an independent reference for arithmetic results rather than duplicating the RTL carry equations.
-
-| Testbench | Configuration | Exhaustive input combinations | Directed tests |
-| --- | --- | ---: | ---: |
+| Testbench | Configuration | Exhaustive cases | Directed cases |
+| :--- | :--- | ---: | ---: |
 | `tb_adder_compare` | RCA and CLA together | 131,072 | — |
 | `tb_alu` | RCA | 524,288 | 41 |
 | `tb_alu` | CLA | 524,288 | 41 |
 
-The standalone adder test covers all `256 × 256 × 2` operand and carry-in combinations. Each ALU configuration covers all `256 × 256 × 8` operand and opcode combinations, checking the result and all four flags. The ALU's exhaustive mode also runs the 41 directed tests, giving 524,329 cases per configuration.
+**1,179,730 total test cases** across the three runs, including the directed cases.
 
-### Running the simulations
+- **Adders:** all `256 × 256 × 2` combinations of operands and carry-in.
+- **Each ALU configuration:** all `256 × 256 × 8` combinations of operands and opcode, checking the result and all four flags.
+- **Directed tests:** zero results, carries, borrows, signed overflow in both directions, logical operations and reserved opcodes.
 
-Requirements: [GHDL](https://github.com/ghdl/ghdl) with VHDL-2008 support and optionally [GTKWave](https://gtkwave.sourceforge.net/) for waveform inspection. Run the following from the repository root with the tools on your PATH.
+Arithmetic expectations come from an **independent integer reference model**, rather than copying the RTL carry equations. The exhaustive ALU mode also runs the 41 directed cases, giving **524,329 cases per configuration**.
+
+The existing testbenches were rerun successfully with **GHDL 6.1.0** during the December 2026 review. The `1 ns` waits in exhaustive mode let the combinational simulation settle; they are stimulus intervals, not measured propagation delays.
+
+## 🧪 Run the simulations
+
+Requirements: [GHDL](https://github.com/ghdl/ghdl) with VHDL-2008 support. [GTKWave](https://gtkwave.sourceforge.net/) is optional for waveform inspection. Run from the repository root with the tools on your PATH.
+
+Analyze and elaborate:
 
 ```bash
 ghdl -a --std=08 adder.vhd adder_cla.vhd alu.vhd tb_adder_compare.vhd tb_alu.vhd
@@ -127,49 +149,53 @@ ghdl -e --std=08 tb_adder_compare
 ghdl -e --std=08 tb_alu
 ```
 
-Exhaustive verification of both adders:
+Run the three exhaustive checks:
 
 ```bash
 ghdl -r --std=08 tb_adder_compare --assert-level=error
-```
-
-Exhaustive verification of each ALU configuration:
-
-```bash
 ghdl -r --std=08 tb_alu -gRUN_EXHAUSTIVE=true -gUSE_CLA=false --assert-level=error
 ghdl -r --std=08 tb_alu -gRUN_EXHAUSTIVE=true -gUSE_CLA=true --assert-level=error
 ```
 
-For directed tests and waveform inspection:
+For the directed tests and a smaller waveform:
 
 ```bash
 ghdl -r --std=08 tb_alu -gUSE_CLA=false --assert-level=error --vcd=alu_debug.vcd
-gtkwave alu_debug.vcd
+gtkwave alu_debug.vcd test.gtkw
 ```
 
-Avoid waveform generation during exhaustive simulation because of the resulting file size.
+The waveform setup uses relative paths. Avoid generating waveforms during exhaustive simulation because of the resulting file size.
 
-## Logic synthesis and architectural comparison
+## 📊 RCA versus CLA: the recorded synthesis results
 
-The two ALU configurations were elaborated using GHDL and synthesized independently using Yosys 0.71+211 (`bc7e35f27`) and its default ABC mapping flow. Standalone adder synthesis was performed by selecting each adder as the top module of its corresponding generated Verilog netlist.
-
-### Synthesis results
+The two ALU configurations were elaborated with GHDL and synthesized separately using **Yosys 0.71+211 (`bc7e35f27`)** and its default ABC mapping flow. Standalone adders were also synthesized as separate top modules from the generated Verilog.
 
 | Metric | Ripple-Carry | Carry-Lookahead |
-| --- | ---: | ---: |
-| Standalone adder — generic logic cells | 40 | 41 |
-| Standalone adder — longest topological path | 17 | 17 |
-| ALU logic excluding the adder — cells | 103 | 103 |
-| Complete ALU — generic logic cells | 143 | 144 |
-| Complete ALU — longest topological path | 25 | 25 |
+| :--- | ---: | ---: |
+| Standalone adder · generic logic cells | **40** | **41** |
+| Standalone adder · longest topological path | 17 | 17 |
+| ALU logic excluding the adder · cells | 103 | 103 |
+| Complete ALU · generic logic cells | **143** | **144** |
+| Complete ALU · longest topological path | 25 | 25 |
 | Flip-flops / latches | 0 / 0 | 0 / 0 |
 
-Both standalone adders have a reported longest path from `a[0]` to `cout`. Both complete ALUs have a reported longest path from `op[2]` to `z`. Yosys reported zero structural problems in all four synthesis runs.
+Both standalone adders reported a longest path from `a[0]` to `cout`. Both complete ALUs reported a longest path from `op[2]` to `z`. Yosys reported zero structural problems in all four recorded runs.
 
-### Standalone adder cell distribution
+### What the comparison shows
+
+For this **8-bit implementation and generic mapping flow**, the segmented CLA did not reduce the longest topological path. Its extra cell represents **+2.50%** for the standalone adder and **+0.70%** for the complete ALU.
+
+Those results support keeping the **RCA as the default** here. The CLA remains available for comparison and future experiments.
+
+Boolean optimization, gate mapping and the carry dependency between the CLA groups may influence the final structure. The experiment did not isolate the exact cause of the identical depth, and the result does not establish a universal ranking of adder architectures.
+
+**Measurement scope:** generic cell counts and logical depth. Physical silicon area, FPGA LUT utilization, propagation delay in nanoseconds, power and maximum operating frequency were not measured.
+
+<details>
+<summary><b>📋 Cell distribution and pre-/post-ABC counts</b></summary>
 
 | Cell type | RCA | CLA |
-| --- | ---: | ---: |
+| :--- | ---: | ---: |
 | NAND | 24 | 22 |
 | XOR | 16 | 14 |
 | AND | 0 | 3 |
@@ -177,23 +203,20 @@ Both standalone adders have a reported longest path from `a[0]` to `cout`. Both 
 | XNOR | 0 | 1 |
 | **Total** | **40** | **41** |
 
-Before ABC mapping, 40 logic gates were extracted for the RCA and 76 for the CLA. After mapping, the RCA contained 40 cells and the CLA 41 cells. The CLA's mapped cell count was therefore 46.05% lower than its pre-ABC gate count; this is a count comparison across different representations, not a physical area reduction.
+Before ABC mapping, 40 gates were extracted for the RCA and 76 for the CLA. After mapping, the counts were 40 and 41 cells.
 
-### Discussion
+For the CLA, that is a **46.05% reduction in count across those two representations**. It is not a physical area reduction.
 
-Under the evaluated generic synthesis flow, the segmented CLA did not reduce the longest topological path. It required one additional cell relative to the RCA (+2.50% for the standalone adder and +0.70% for the complete ALU).
+</details>
 
-The RCA is therefore the preferred default for this particular 8-bit implementation based on the measured cell count and logical depth. The CLA remains available for architectural comparison.
+<details>
+<summary><b>🛠️ Reproduce the synthesis flow</b></summary>
 
-The result does not establish that ripple-carry is universally superior. Boolean optimization, gate mapping, and the carry dependency between the two CLA groups may influence the final structure. The exact cause of the identical depth was not isolated in this experiment.
+Requirements: GHDL, [Yosys](https://yosyshq.net/yosys/) and its ABC integration.
 
-These measurements are **technology-independent synthesis metrics**. Cell counts are not physical silicon area or FPGA LUT utilization, and the longest topological path is not propagation delay in nanoseconds. Physical timing, power consumption, and maximum operating frequency were not evaluated.
+Create `build` first: `mkdir -p build` in a POSIX shell, or `mkdir build` in Windows CMD.
 
-### Reproducing the synthesis
-
-Requirements: GHDL, [Yosys](https://yosyshq.net/yosys/) and its ABC integration. Create the `build` directory if it does not exist (`mkdir -p build` in a POSIX shell, or `mkdir build` in Windows CMD).
-
-Generate the two Verilog netlists:
+Generate the Verilog netlists:
 
 ```bash
 ghdl --synth --std=08 -gUSE_CLA=false --out=verilog -o=build/alu_rca_synth.v adder.vhd adder_cla.vhd alu.vhd -e alu
@@ -214,17 +237,38 @@ yosys -l build/adder_rca_analysis.log -p "read_verilog build/alu_rca_synth.v; hi
 yosys -l build/adder_cla_analysis.log -p "read_verilog build/alu_cla_synth.v; hierarchy -check -top adder_cla_Brtl; synth -top adder_cla_Brtl; stat; ltp -noff"
 ```
 
-The module names `adder_Brtl` and `adder_cla_Brtl` correspond to the GHDL-generated netlists used in this experiment. Other tool versions may generate different names or mapping results. For depth measurements, synthesis and `ltp` are run in the same Yosys session without exporting and reimporting the mapped netlist.
+The names `adder_Brtl` and `adder_cla_Brtl` refer to the modules generated by GHDL in the recorded experiment. Tool versions may produce different names or mapping results. The netlist-generation commands were also checked with GHDL 6.1.0.
 
-## Future work
+Synthesis and `ltp` run in the same Yosys session. For a hierarchical complete ALU, `flatten` is applied before `ltp`.
 
-- Parameterizable operand width and scalable adder architectures
-- Additional carry architectures and comparisons at larger operand widths
-- SystemVerilog implementation
-- Target-specific FPGA or ASIC synthesis and physical timing analysis
+</details>
 
-These extensions are outside the scope of the completed 8-bit architecture study.
+## 🗂️ Repository guide
 
-## Tools
+| File | Purpose |
+| :--- | :--- |
+| [`adder.vhd`](adder.vhd) | Ripple-Carry Adder |
+| [`adder_cla.vhd`](adder_cla.vhd) | Two-group Carry-Lookahead Adder |
+| [`alu.vhd`](alu.vhd) | Configurable ALU and status flags |
+| [`tb_adder_compare.vhd`](tb_adder_compare.vhd) | Exhaustive standalone adder verification |
+| [`tb_alu.vhd`](tb_alu.vhd) | Directed and exhaustive ALU verification |
+| [`test.gtkw`](test.gtkw) | Portable GTKWave signal setup |
+| [`assets/alu-overview.svg`](assets/alu-overview.svg) | Project overview |
 
-VHDL-2008 · GHDL · GTKWave · Yosys · ABC · Graphviz (optional) · Git · GitHub
+Generated netlists, waveforms and synthesis logs stay in local working files and are excluded by `.gitignore`.
+
+## 🔭 Next experiments
+
+- Parameterizable operand width.
+- Other carry architectures and comparisons at larger widths.
+- A SystemVerilog implementation.
+- FPGA- or ASIC-specific synthesis and physical timing analysis.
+
+These are future extensions to the completed 8-bit study.
+
+---
+
+<p align="center">
+  <b>Designed and investigated by <a href="https://github.com/jonatasrle">Jônatas Eduardo</a></b><br />
+  <sub>RTL design · Functional verification · Architecture trade-offs</sub>
+</p>

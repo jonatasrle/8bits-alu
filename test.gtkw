@@ -2,8 +2,8 @@
 [*] GTKWave Analyzer v3.3.100 (w)1999-2019 BSI
 [*] Mon Dec 07 00:45:34 2026
 [*]
-[dumpfile] "C:\Users\jonatas.eduardo\OneDrive - OceanPact Serviços Marítimos S.A\Área de Trabalho\Hardware-Architecture-Projects\8bits-alu\alu_debug.vcd"
-[savefile] "C:\Users\jonatas.eduardo\OneDrive - OceanPact Serviços Marítimos S.A\Área de Trabalho\Hardware-Architecture-Projects\8bits-alu\test.gtkw"
+[dumpfile] "alu_debug.vcd"
+[savefile] "test.gtkw"
 [timestart] 0
 [size] 1280 649
 [pos] -61 -42

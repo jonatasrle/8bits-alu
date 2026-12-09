@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="320" viewBox="0 0 1200 320" role="img" aria-labelledby="title desc">
+  <title id="title">8-bit ALU — VHDL architecture study</title>
+  <desc id="desc">Ripple-carry and segmented carry-lookahead implementations. An addition example shows 0x7F plus 0x01 producing 0x80, with zero and carry clear, sign and signed overflow set.</desc>
+  <defs>
+    <pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M28 0H0V28" fill="none" stroke="#17212e" stroke-width="0.6"/></pattern>
+  </defs>
+  <rect width="1200" height="320" rx="16" fill="#0d1117"/>
+  <rect width="1200" height="320" rx="16" fill="url(#grid)"/>
+  <path d="M0 16Q0 0 16 0H6V320H0Z" fill="#ff5058"/>
+  <g font-family="DejaVu Sans, Arial, sans-serif">
+    <text x="44" y="44" fill="#ff747b" font-size="13" letter-spacing="2">DIGITAL DESIGN / ARCHITECTURE STUDY</text>
+    <text x="40" y="125" fill="#f0f3f6" font-size="69" font-weight="700">8-BIT ALU</text>
+    <text x="44" y="172" fill="#c0c9d5" font-size="23">Same arithmetic. Different carry paths.</text>
+    <text x="44" y="211" fill="#8b99ac" font-size="16">VHDL · Ripple-Carry · Carry-Lookahead</text>
+    <path d="M44 245H570" stroke="#30363d"/>
+    <text x="44" y="280" fill="#d0d7de" font-size="13" letter-spacing="1">5 OPERATIONS</text>
+    <text x="233" y="280" fill="#d0d7de" font-size="13" letter-spacing="1">4 FLAGS</text>
+    <text x="371" y="280" fill="#d0d7de" font-size="13" letter-spacing="1">EXHAUSTIVE TESTS</text>
+    <rect x="660" y="61" width="138" height="66" rx="8" fill="#141c27" stroke="#3c4757"/>
+    <rect x="660" y="155" width="138" height="66" rx="8" fill="#141c27" stroke="#3c4757"/>
+    <text x="677" y="85" fill="#9eabbc" font-size="12">x1 / 8 BITS</text>
+    <text x="677" y="113" fill="#f0f3f6" font-size="25" font-weight="700">0x7F</text>
+    <text x="677" y="179" fill="#9eabbc" font-size="12">x2 / 8 BITS</text>
+    <text x="677" y="207" fill="#f0f3f6" font-size="25" font-weight="700">0x01</text>
+    <path d="M798 94H838V122H864M798 188H838V161H864" fill="none" stroke="#ff5058" stroke-width="2"/>
+    <path d="M864 99L967 118V167L864 186V153L877 142L864 131Z" fill="#271b27" stroke="#ff5058" stroke-width="2"/>
+    <text x="883" y="149" fill="#f0f3f6" font-size="20" font-weight="700">ALU</text>
+    <text x="876" y="73" fill="#ff747b" font-size="12">ADD / 000</text>
+    <path d="M916 82V108M967 142H1004" stroke="#ff5058" stroke-width="2"/>
+    <path d="M998 137L1005 142L998 147" fill="none" stroke="#ff5058" stroke-width="2"/>
+    <rect x="1011" y="108" width="139" height="66" rx="8" fill="#141c27" stroke="#3c4757"/>
+    <text x="1027" y="133" fill="#9eabbc" font-size="12">RESULT / 8 BITS</text>
+    <text x="1027" y="161" fill="#f0f3f6" font-size="25" font-weight="700">0x80</text>
+    <text x="888" y="245" fill="#8b99ac" font-size="12">Z = 0</text>
+    <text x="953" y="245" fill="#8b99ac" font-size="12">C = 0</text>
+    <text x="1018" y="245" fill="#ff747b" font-size="12">S = 1</text>
+    <text x="1083" y="245" fill="#ff747b" font-size="12">V = 1</text>
+    <text x="888" y="280" fill="#8b99ac" font-size="12">127 + 1 → signed overflow</text>
+  </g>
+</svg>
